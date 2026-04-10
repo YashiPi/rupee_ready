@@ -1,0 +1,303 @@
+I have an existing web app called RupeeReady — a personal finance OS 
+for Indian college students. I want you to add a new page called 
+"SubRadar" — a subscription and recurring payment tracker. 
+Integrate it fully into the existing app.
+
+─────────────────────────────────────────
+PAGE: SubRadar — Subscription Tracker
+Route: /subrador (add to existing navbar)
+─────────────────────────────────────────
+
+## OVERVIEW
+A full subscription management page where users can track all their 
+recurring payments, get warned about upcoming charges, find 
+"zombie" subscriptions they forgot about, and calculate their 
+true monthly committed spend.
+
+─────────────────────────────────────────
+## DATA MODEL
+─────────────────────────────────────────
+
+Store subscriptions in localStorage under key "subrador_data".
+Each subscription object has:
+
+{
+  id: unique string (Date.now()),
+  name: string (e.g. "Netflix"),
+  amount: number (in INR),
+  currency: "INR" | "USD" | "EUR",
+  usdToInr: 83.5 (hardcoded conversion rate),
+  billingCycle: "monthly" | "quarterly" | "annually",
+  nextBillingDate: ISO date string,
+  category: one of the categories below,
+  isTrial: boolean,
+  trialEndDate: ISO date string or null,
+  usageFrequency: "daily" | "weekly" | "rarely" | "never",
+  isShared: boolean,
+  sharedWith: string (name, optional),
+  myShare: number (INR, optional),
+  notes: string,
+  createdAt: ISO date string,
+  lastMarkedActive: ISO date string
+}
+
+Categories:
+- Entertainment (Netflix, Hotstar, Prime, Spotify, YouTube)
+- Productivity (Notion, Adobe, Microsoft 365, Canva)
+- Health & Fitness (gym, meditation apps, Cult.fit)
+- Cloud Storage (Google One, iCloud, Dropbox)
+- Food & Delivery (Zomato Pro, Swiggy One)
+- Education (Coursera, Udemy, LinkedIn Learning)
+- Gaming (Xbox, PlayStation, Steam)
+- Other
+
+─────────────────────────────────────────
+## UI LAYOUT
+─────────────────────────────────────────
+
+Match RupeeReady's existing color scheme and font.
+
+### TOP SUMMARY BAR (always visible)
+Four stat cards in a row:
+- "Monthly Committed" → sum of all monthly-equivalent costs (INR)
+- "Annual Drain" → monthly × 12
+- "Active Subscriptions" → total count
+- "Zombie Subs" → count of subscriptions with usageFrequency 
+  "rarely" or "never"
+
+Color the Zombie Subs card red if count > 0.
+
+─────────────────────────────────────────
+### SECTION 1: TRIAL WATCHDOG 🚨
+─────────────────────────────────────────
+
+Show this section ONLY if any subscription has isTrial: true.
+
+Display a horizontal scrollable strip of trial cards.
+Each card shows:
+- Subscription name + category icon
+- "Trial ends in X days" — color:
+  - Red if ≤ 3 days
+  - Orange if 4–7 days  
+  - Yellow if 8–14 days
+- The amount that will be charged when trial converts (in INR)
+- Two buttons: "Set Reminder" (marks it, shows ✓) and "Cancel Now" 
+  (opens the service's cancel URL if known, else shows copy text 
+  "Go to [App] settings → Subscription → Cancel")
+
+Pulse/glow animation on cards with ≤ 3 days remaining.
+
+─────────────────────────────────────────
+### SECTION 2: UPCOMING PAYMENTS CALENDAR 📅
+─────────────────────────────────────────
+
+Show next 30 days of billing dates as a timeline.
+Each item on the timeline shows:
+- Date (e.g. "Apr 12")
+- Subscription name + icon
+- Amount in INR
+- A colored dot: green (active/used), red (zombie), orange (trial)
+
+At the top of this section show:
+"This week: ₹X | This month: ₹Y incoming"
+
+Group by week: "This Week", "Next Week", "Rest of Month"
+
+─────────────────────────────────────────
+### SECTION 3: THE SUBSCRIPTION VAULT 🗄️
+─────────────────────────────────────────
+
+Main list of all subscriptions.
+
+Top of section: filter tabs — All | Entertainment | Productivity | 
+Health | Storage | Food | Education | Gaming | Other
+
+Each subscription card shows:
+- Left: category emoji icon + subscription name
+- Center: 
+  - Amount (INR/month equivalent)
+  - Billing cycle badge (Monthly / Quarterly / Annual)
+  - Next billing date
+  - Usage pill: Daily ✅ | Weekly 🟡 | Rarely 🔴 | Never ☠️
+- Right: ROI Score badge (A+ / A / B / C / F) calculated as:
+  - Daily use = A+
+  - Weekly use = A  
+  - Rarely = C
+  - Never = F
+  - Also factors in cost: >₹1000/month rarely used = automatic F
+- Shared badge if isShared: true — "Split with [name]"
+- Annual bomb warning icon 🧨 if billingCycle is "annually" and 
+  nextBillingDate is within 30 days
+- Edit and Delete icon buttons
+
+Clicking a card expands it to show full details + notes.
+
+─────────────────────────────────────────
+### SECTION 4: THE GRAVEYARD 🪦
+─────────────────────────────────────────
+
+Show ONLY subscriptions with usageFrequency: "never"
+
+Style this section with a dark background (#1a1a2e), 
+slightly spooky cemetery aesthetic — tombstone emoji per card.
+
+Each zombie card shows:
+- 🪦 [Subscription name]
+- "You've paid ₹[total wasted] since you stopped using this"
+  (calculate from createdAt to today × monthly cost)
+- "This corpse costs you ₹[monthly amount]/month"
+- Big red button: "CANCEL & BURY IT" 
+  (removes from vault, shows RIP animation, 
+  shows "You just saved ₹X/month 🎉")
+
+If no zombies: show a green banner "No zombies found! 
+Your subscriptions are all alive and earning their keep 🎉"
+
+─────────────────────────────────────────
+### SECTION 5: THE PURGE WIZARD ⚡
+─────────────────────────────────────────
+
+A button at the top of the page: "Run Purge Wizard"
+
+Opens a full-screen modal that goes through subscriptions 
+one by one (starting with lowest ROI score first).
+
+Each step shows:
+- Subscription name + amount
+- "You use this: [frequency]"
+- "ROI Score: [score]"
+- "You've spent ₹[total] on this so far"
+- Three big buttons: 
+  ✅ KEEP IT | ❌ CANCEL IT | ⏰ REMIND ME IN 30 DAYS
+
+After going through all, show final summary screen:
+- "You decided to cancel X subscriptions"
+- "You're freeing up ₹[amount]/month"
+- "That's ₹[annual] per year — enough for [fun comparison]":
+  - < ₹500/mo → "a nice dinner every month"
+  - ₹500–2000/mo → "a weekend trip to Jaipur"
+  - ₹2000–5000/mo → "flights to Goa and back"
+  - > ₹5000/mo → "a Euro trip ✈️"
+
+─────────────────────────────────────────
+### SECTION 6: CATEGORY BREAKDOWN 📊
+─────────────────────────────────────────
+
+Horizontal bar chart (or donut chart) showing monthly spend 
+broken down by category.
+
+Below the chart, a table:
+Category | No. of Subs | Monthly Cost | % of Total
+
+Highlight the highest-spend category in orange.
+
+─────────────────────────────────────────
+## ADD SUBSCRIPTION MODAL
+─────────────────────────────────────────
+
+Floating "+" button (bottom right, fixed) opens a modal with:
+
+Step 1 — Basic Info:
+- Subscription name (text input with autocomplete suggestions:
+  Netflix ₹649, Spotify ₹119, Amazon Prime ₹299, 
+  Hotstar ₹299, YouTube Premium ₹189, Notion ₹0 (free tier check), 
+  Adobe Creative Cloud ₹1,675, Microsoft 365 ₹489, 
+  Zomato Pro ₹149, Swiggy One ₹299, Cult.fit ₹899,
+  Google One 100GB ₹130, iCloud 50GB ₹75, LinkedIn Premium ₹2,599)
+- When user selects a suggestion, auto-fill amount and category
+- Amount in INR (or toggle to USD — auto-convert at ₹83.5)
+- Billing cycle (Monthly / Quarterly / Annually)
+- Next billing date (date picker)
+- Category (dropdown with emoji icons)
+
+Step 2 — Usage & Trial:
+- Is this a free trial? (toggle) → if yes, show trial end date picker
+- How often do you use it? (4 big buttons: Daily / Weekly / Rarely / Never)
+- Is this shared? (toggle) → if yes: who with + my share amount
+
+Step 3 — Confirm:
+- Summary card of everything entered
+- Shows ROI score immediately based on usage + cost
+- "Add to Vault" button
+
+─────────────────────────────────────────
+## INTEGRATIONS WITH EXISTING RUPEEREADY PAGES
+─────────────────────────────────────────
+
+1. DASHBOARD: Add a "SubRadar" widget card showing:
+   - Total monthly subscription spend
+   - Next payment due (name + date + amount)
+   - Zombie count warning if > 0
+
+2. BUDGET PLANNER: Add "Subscriptions" as a 
+   pre-populated budget category, auto-filled from 
+   SubRadar monthly total so users don't double-enter
+
+3. EXPENSE TRACKER: Add a "Recurring" tag/filter 
+   so subscription payments are visually distinct 
+   from manual expenses
+
+4. MONEYDOJO (game): Add these achievements:
+   - 🏅 "Subscription Slayer" — cancel first zombie sub
+   - 🏅 "Trial Tamer" — cancel a trial before it converts
+   - 🏅 "Purge Master" — complete the Purge Wizard
+   - 🏅 "Sub Minimalist" — get monthly subs under ₹500
+
+5. AI FINANCE BUDDY: Add SubRadar context to 
+   the Gemini prompt so it can answer:
+   - "Can I afford Spotify given my budget?"
+   - "Which subscription should I cancel first?"
+   - "How much am I spending on entertainment?"
+
+─────────────────────────────────────────
+## SAMPLE DATA (pre-load for demo)
+─────────────────────────────────────────
+
+Pre-load these 6 subscriptions so the page looks 
+populated on first load (user can delete them):
+
+1. Netflix — ₹649/month — Entertainment — Weekly use — 
+   Next billing: 5 days from today
+2. Spotify — ₹119/month — Entertainment — Daily use — 
+   Next billing: 12 days from today
+3. Adobe Creative Cloud — ₹1,675/month — Productivity — 
+   Never use — Next billing: 20 days from today [ZOMBIE]
+4. Gym membership (Cult.fit) — ₹899/month — Health — 
+   Rarely use — Next billing: 28 days from today
+5. Amazon Prime — ₹299/month — Entertainment — Weekly use — 
+   Annual billing — Next billing: 45 days from today
+6. Notion Pro — ₹240/month — Productivity — Daily use — 
+   isTrial: true — Trial ends: 4 days from today [TRIAL WATCHDOG]
+
+─────────────────────────────────────────
+## TONE & COPY GUIDELINES
+─────────────────────────────────────────
+
+- Conversational, slightly cheeky — talks to a 22-year-old
+- Uses INR ₹ everywhere, never $ unless showing original price
+- Empty states are fun: "No zombies yet — your wallet is safe 👻"
+- Success messages are celebratory: "RIP Adobe. You won't be missed. 
+  You just saved ₹1,675/month 🎉"
+- Warning messages are urgent but not scary: 
+  "⚠️ Notion trial converts in 4 days — don't get ghosted by ₹240"
+
+─────────────────────────────────────────
+## TECHNICAL NOTES
+─────────────────────────────────────────
+
+- All data in localStorage — no backend needed
+- All INR conversions hardcoded at 1 USD = ₹83.5
+- Monthly equivalent calculation:
+  monthly → as is
+  quarterly → amount ÷ 3
+  annually → amount ÷ 12
+- ROI Score calculation:
+  Daily + any price = A+
+  Weekly + under ₹500 = A
+  Weekly + ₹500-1500 = B
+  Weekly + above ₹1500 = C
+  Rarely + any price = C
+  Never + any price = F
+  Annual + within 30 days = add 🧨 warning regardless of ROI
+- "Total wasted" on zombie subs = 
+  months since createdAt × monthly equivalent amount

@@ -1,0 +1,274 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Base Theme - Dark by default for this app */
+:root {
+  color-scheme: dark;
+  
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+
+  --opaque-button-border-intensity: 9; 
+
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  /* Deep dark navy/indigo background */
+  --background: 260 50% 5%; /* #0a0015 */
+  --foreground: 0 0% 98%;
+
+  --border: 260 20% 20%;
+
+  /* Glassmorphic settings simulated in standard vars, explicit class below */
+  --card: 260 40% 12%; 
+  --card-foreground: 0 0% 98%;
+  --card-border: 260 30% 25%;
+
+  --sidebar: 260 40% 10%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 260 30% 20%;
+  --sidebar-primary: 262 83% 58%; /* Purple */
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 260 40% 18%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 262 83% 58%;
+
+  --popover: 260 40% 12%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 260 30% 25%;
+
+  /* Primary accent: electric purple #7c3aed */
+  --primary: 262 83% 58%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 260 30% 20%;
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 260 20% 20%;
+  --muted-foreground: 260 10% 65%;
+
+  --accent: 260 30% 25%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 350 80% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --input: 260 30% 25%;
+  --ring: 262 83% 58%;
+
+  /* Charts */
+  --chart-1: 262 83% 58%; /* Purple */
+  --chart-2: 235 86% 65%; /* Indigo */
+  --chart-3: 150 70% 50%; /* Emerald */
+  --chart-4: 340 75% 60%; /* Rose */
+  --chart-5: 45 93% 60%;  /* Amber */
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: .75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased text-foreground;
+    background: radial-gradient(circle at top left, #0d0a2e, #0a0015 40%, #050510 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .glass-panel {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  
+  .text-gradient {
+    background: linear-gradient(to right, #a78bfa, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* ─── Light Mode Overrides ──────────────────────────────────────────────────
+   html.theme-light has specificity 0,1,0 which beats @layer utilities (0,0,1)
+   so these rules override Tailwind utilities without !important.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+html.theme-light {
+  color-scheme: light;
+
+  --background: 260 30% 97%;
+  --foreground: 260 40% 10%;
+  --border: 260 20% 82%;
+  --card: 0 0% 100%;
+  --card-foreground: 260 40% 10%;
+  --card-border: 260 20% 85%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 260 40% 10%;
+  --popover-border: 260 20% 85%;
+  --muted: 260 20% 93%;
+  --muted-foreground: 260 15% 42%;
+  --accent: 260 30% 90%;
+  --accent-foreground: 260 40% 10%;
+  --secondary: 260 20% 93%;
+  --secondary-foreground: 260 40% 10%;
+  --input: 260 20% 90%;
+  --sidebar: 260 30% 95%;
+  --sidebar-foreground: 260 40% 10%;
+  --sidebar-border: 260 20% 85%;
+  --sidebar-accent: 260 25% 88%;
+  --sidebar-accent-foreground: 260 40% 10%;
+}
+
+html.theme-light body {
+  background: radial-gradient(circle at top left, #ede9fe, #f5f3ff 40%, #eef2ff 100%);
+}
+
+html.theme-light .glass-panel {
+  background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.65) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(124,58,237,0.12);
+  border-top: 1px solid rgba(124,58,237,0.18);
+  border-left: 1px solid rgba(124,58,237,0.14);
+  box-shadow: 0 4px 24px rgba(109,40,217,0.08);
+}
+
+html.theme-light .glass {
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(124,58,237,0.1);
+  box-shadow: 0 4px 16px rgba(109,40,217,0.06);
+}
+
+/* Text color overrides */
+html.theme-light .text-white { color: #1e1040; }
+html.theme-light .text-slate-100 { color: #2d1f6e; }
+html.theme-light .text-slate-200 { color: #3b2a7a; }
+html.theme-light .text-slate-300 { color: #4e3d8a; }
+html.theme-light .text-slate-400 { color: #6b5ea0; }
+html.theme-light .text-slate-500 { color: #8070b0; }
+html.theme-light .text-slate-600 { color: #9585be; }
+html.theme-light .text-slate-700 { color: #b0a0d0; }
+
+/* Background overrides */
+html.theme-light .bg-slate-900 { background-color: #f5f3ff; }
+html.theme-light .bg-slate-800 { background-color: #ede9fe; }
+html.theme-light .bg-slate-800\/50 { background-color: rgba(237,233,254,0.5); }
+html.theme-light .bg-white\/5 { background-color: rgba(109,40,217,0.05); }
+html.theme-light .bg-white\/10 { background-color: rgba(109,40,217,0.08); }
+
+/* Border overrides */
+html.theme-light .border-white\/5 { border-color: rgba(109,40,217,0.08); }
+html.theme-light .border-white\/10 { border-color: rgba(109,40,217,0.1); }
+html.theme-light .border-white\/20 { border-color: rgba(109,40,217,0.15); }
+html.theme-light .border-slate-700 { border-color: #c4b5e0; }
+html.theme-light .border-slate-700\/50 { border-color: rgba(196,181,224,0.5); }
+html.theme-light .border-slate-800 { border-color: #d5cce8; }
+
+/* Layout containers */
+html.theme-light .flex.h-screen { background: transparent; }
+html.theme-light aside.glass-panel { border-right-color: rgba(109,40,217,0.12) !important; }
+
+/* Input fields */
+html.theme-light input,
+html.theme-light textarea,
+html.theme-light select {
+  background-color: rgba(255,255,255,0.8);
+  border-color: rgba(124,58,237,0.2);
+  color: #1e1040;
+}
+html.theme-light input::placeholder,
+html.theme-light textarea::placeholder {
+  color: #9585be;
+}
+
+/* Hover states */
+html.theme-light .hover\:bg-white\/5:hover { background-color: rgba(109,40,217,0.06); }
+
+/* Dividers */
+html.theme-light .divide-white\/5 > * + * { border-color: rgba(109,40,217,0.08); }

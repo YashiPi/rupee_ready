@@ -1,0 +1,891 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: RupeeReady API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: expenses
+    description: Expense tracking
+  - name: ai
+    description: AI powered features
+  - name: income
+    description: Income management
+  - name: budgets
+    description: Budget planning
+  - name: goals
+    description: Savings goals
+  - name: dashboard
+    description: Dashboard summary
+  - name: gemini
+    description: Gemini AI chat and image operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /expenses:
+    get:
+      operationId: listExpenses
+      tags: [expenses]
+      summary: List all expenses
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+          description: Filter by month (YYYY-MM)
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: minAmount
+          in: query
+          schema:
+            type: number
+          description: Minimum amount filter
+        - name: maxAmount
+          in: query
+          schema:
+            type: number
+          description: Maximum amount filter
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+          description: Start date filter (YYYY-MM-DD)
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+          description: End date filter (YYYY-MM-DD)
+      responses:
+        "200":
+          description: List of expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+    post:
+      operationId: createExpense
+      tags: [expenses]
+      summary: Create a new expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExpenseBody"
+      responses:
+        "201":
+          description: Created expense
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+
+  /expenses/{id}:
+    delete:
+      operationId: deleteExpense
+      tags: [expenses]
+      summary: Delete an expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /expenses/summary:
+    get:
+      operationId: getExpenseSummary
+      tags: [expenses]
+      summary: Get expense summary by category for a month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expense summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseSummary"
+
+  /expenses/parse-sms:
+    post:
+      operationId: parseSms
+      tags: [ai]
+      summary: Parse a UPI/bank SMS to extract expense details using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseSmsBody"
+      responses:
+        "200":
+          description: Parsed expense data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParsedSmsExpense"
+
+  /income:
+    get:
+      operationId: listIncome
+      tags: [income]
+      summary: List all income entries
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of income entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Income"
+    post:
+      operationId: createIncome
+      tags: [income]
+      summary: Create a new income entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIncomeBody"
+      responses:
+        "201":
+          description: Created income entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Income"
+
+  /income/{id}:
+    delete:
+      operationId: deleteIncome
+      tags: [income]
+      summary: Delete an income entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /income/summary:
+    get:
+      operationId: getIncomeSummary
+      tags: [income]
+      summary: Get income summary for last 6 months
+      responses:
+        "200":
+          description: Income summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncomeSummary"
+
+  /budgets:
+    get:
+      operationId: listBudgets
+      tags: [budgets]
+      summary: List all budgets for current month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Budget"
+    post:
+      operationId: createOrUpdateBudget
+      tags: [budgets]
+      summary: Create or update a budget for a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBudgetBody"
+      responses:
+        "200":
+          description: Created/Updated budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
+  /budgets/{id}:
+    delete:
+      operationId: deleteBudget
+      tags: [budgets]
+      summary: Delete a budget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /goals:
+    get:
+      operationId: listGoals
+      tags: [goals]
+      summary: List all savings goals
+      responses:
+        "200":
+          description: List of goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      summary: Create a new savings goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoalBody"
+      responses:
+        "201":
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+
+  /goals/{id}:
+    put:
+      operationId: updateGoal
+      tags: [goals]
+      summary: Update a savings goal (e.g. add contribution)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGoalBody"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      summary: Delete a savings goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get complete dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/spending-trend:
+    get:
+      operationId: getSpendingTrend
+      tags: [dashboard]
+      summary: Get daily spending trend for last 30 days
+      responses:
+        "200":
+          description: Spending trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendingTrendPoint"
+
+  /gemini/chat:
+    post:
+      operationId: sendFinanceBuddyMessage
+      tags: [gemini]
+      summary: Send a message to AI Finance Buddy and receive SSE stream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinanceBuddyMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    Expense:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        category:
+          type: string
+        note:
+          type: string
+        date:
+          type: string
+        paymentMethod:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - amount
+        - category
+        - date
+        - paymentMethod
+        - createdAt
+
+    CreateExpenseBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        category:
+          type: string
+        note:
+          type: string
+        date:
+          type: string
+        paymentMethod:
+          type: string
+      required:
+        - amount
+        - category
+        - date
+        - paymentMethod
+
+    ExpenseSummary:
+      type: object
+      properties:
+        totalExpenses:
+          type: number
+        byCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                type: string
+              total:
+                type: number
+              count:
+                type: integer
+            required:
+              - category
+              - total
+              - count
+        topCategory:
+          type: string
+        biggestSplurge:
+          type: object
+          properties:
+            amount:
+              type: number
+            note:
+              type: string
+            category:
+              type: string
+          required:
+            - amount
+            - category
+      required:
+        - totalExpenses
+        - byCategory
+
+    Income:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        source:
+          type: string
+        note:
+          type: string
+        date:
+          type: string
+        isFixed:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - amount
+        - source
+        - date
+        - isFixed
+        - createdAt
+
+    CreateIncomeBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        source:
+          type: string
+        note:
+          type: string
+        date:
+          type: string
+        isFixed:
+          type: boolean
+      required:
+        - amount
+        - source
+        - date
+        - isFixed
+
+    IncomeSummary:
+      type: object
+      properties:
+        totalIncome:
+          type: number
+        fixedIncome:
+          type: number
+        variableIncome:
+          type: number
+        monthlyBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+              total:
+                type: number
+              fixed:
+                type: number
+              variable:
+                type: number
+            required:
+              - month
+              - total
+              - fixed
+              - variable
+        growthPercent:
+          type: number
+      required:
+        - totalIncome
+        - fixedIncome
+        - variableIncome
+        - monthlyBreakdown
+
+    Budget:
+      type: object
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        limit:
+          type: number
+        spent:
+          type: number
+        month:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - category
+        - limit
+        - spent
+        - month
+        - createdAt
+
+    CreateBudgetBody:
+      type: object
+      properties:
+        category:
+          type: string
+        limit:
+          type: number
+        month:
+          type: string
+      required:
+        - category
+        - limit
+        - month
+
+    Goal:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        targetAmount:
+          type: number
+        savedAmount:
+          type: number
+        deadline:
+          type: string
+        category:
+          type: string
+        icon:
+          type: string
+        isCompleted:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - targetAmount
+        - savedAmount
+        - deadline
+        - category
+        - isCompleted
+        - createdAt
+
+    CreateGoalBody:
+      type: object
+      properties:
+        name:
+          type: string
+        targetAmount:
+          type: number
+        savedAmount:
+          type: number
+        deadline:
+          type: string
+        category:
+          type: string
+        icon:
+          type: string
+      required:
+        - name
+        - targetAmount
+        - deadline
+        - category
+
+    UpdateGoalBody:
+      type: object
+      properties:
+        savedAmount:
+          type: number
+        name:
+          type: string
+        targetAmount:
+          type: number
+        deadline:
+          type: string
+        isCompleted:
+          type: boolean
+
+    DashboardExpensesByCategoryItem:
+      type: object
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+        percentage:
+          type: number
+      required:
+        - category
+        - total
+        - percentage
+
+    DashboardMonthlyFlowItem:
+      type: object
+      properties:
+        month:
+          type: string
+        income:
+          type: number
+        expenses:
+          type: number
+        savings:
+          type: number
+      required:
+        - month
+        - income
+        - expenses
+        - savings
+
+    DashboardTopGoalItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        targetAmount:
+          type: number
+        savedAmount:
+          type: number
+        pct:
+          type: number
+        icon:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - targetAmount
+        - savedAmount
+        - pct
+        - icon
+
+    DashboardSummary:
+      type: object
+      properties:
+        healthScore:
+          type: integer
+        healthGrade:
+          type: string
+        hasData:
+          type: boolean
+        currentMonth:
+          type: object
+          properties:
+            income:
+              type: number
+            expenses:
+              type: number
+            savings:
+              type: number
+            savingsRate:
+              type: number
+          required:
+            - income
+            - expenses
+            - savings
+            - savingsRate
+        goalsCount:
+          type: integer
+        activeGoals:
+          type: integer
+        budgetAdherence:
+          type: number
+        aiNudge:
+          type: string
+        upcomingBills:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              amount:
+                type: number
+              dueDate:
+                type: string
+            required:
+              - name
+              - amount
+              - dueDate
+        expensesByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardExpensesByCategoryItem"
+        monthlyFlow:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardMonthlyFlowItem"
+        topGoals:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardTopGoalItem"
+      required:
+        - healthScore
+        - healthGrade
+        - hasData
+        - currentMonth
+        - goalsCount
+        - activeGoals
+        - budgetAdherence
+        - aiNudge
+        - expensesByCategory
+        - monthlyFlow
+        - topGoals
+
+    SpendingTrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        amount:
+          type: number
+      required:
+        - date
+        - amount
+
+
+    ParseSmsBody:
+      type: object
+      properties:
+        sms:
+          type: string
+          description: The raw UPI/bank SMS text to parse
+      required:
+        - sms
+
+    ParsedSmsExpense:
+      type: object
+      properties:
+        amount:
+          type: number
+        merchant:
+          type: string
+        date:
+          type: string
+        category:
+          type: string
+        paymentMethod:
+          type: string
+        note:
+          type: string
+        confidence:
+          type: string
+          enum: [high, medium, low]
+        error:
+          type: string
+
+    FinanceBuddyMessageBody:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+              content:
+                type: string
+            required:
+              - role
+              - content
+      required:
+        - message
+
+    GeminiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

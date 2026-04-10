@@ -1,0 +1,121 @@
+Act as a senior product designer + full-stack developer.
+
+You are upgrading an existing investment simulator into an interactive, decision-based learning game for beginners.
+
+IMPORTANT:
+Do NOT rebuild from scratch. Improve the current system by adding decision-making, interactivity, and learning layers.
+
+CURRENT SYSTEM:
+- User selects starting capital
+- Allocates across 6 assets (Nifty 50, Midcap, Gold ETF, FD, Crypto, Startups)
+- Simulation runs for 12 months
+- Each month:
+  - A market event occurs
+  - Portfolio automatically updates
+  - User clicks “Next Month”
+- Final report shows profit/loss
+
+PROBLEM:
+This is too passive. Users make only one decision at the start and then just watch outcomes. It does NOT teach real investing behavior.
+
+GOAL:
+Transform this into a Netflix-style, story-driven, interactive investment simulator where users make decisions every round and learn actively.
+
+----------------------------------------
+
+REQUIRED FEATURES:
+
+1. TURN EACH MONTH INTO A DECISION ROUND
+After each market event:
+- Show a “Breaking News” headline + simple explanation
+- THEN pause and ask the user what they want to do
+
+Provide 3–5 clear actions:
+- Rebalance portfolio (adjust sliders again)
+- Move to safer assets (gold/FD)
+- Take more risk (midcap/crypto/startups)
+- Hold (do nothing)
+- Exit a specific asset
+
+2. ADD CONSEQUENCES
+- Apply market impact AFTER user decision
+- Show:
+  - Gains/losses per asset
+  - Total portfolio change
+- Highlight how their decision influenced the result
+
+3. ADD MICRO-LEARNING
+After each round, explain in simple terms:
+- What the user did
+- Whether it was a good/bad decision
+- What a smart investor might consider
+
+Keep it beginner-friendly and non-judgmental.
+
+4. MAKE IT STORY-DRIVEN
+Turn events into engaging “episodes”:
+- Use dramatic but realistic headlines
+- Occasionally add special events:
+  - Startup fraud scandal
+  - Crypto crash
+  - Global recession
+  - AI boom
+  - Inflation spike
+
+Make the user feel like they are inside a financial story, not just a calculator.
+
+5. ALLOW STRATEGY EVOLUTION
+- Let users change allocation every month (not just once)
+- Track their behavior:
+  - Risk-taking
+  - Panic selling
+  - Overconfidence
+
+6. ADD A “PLAYER PROFILE” SUMMARY AT THE END
+In the final report, include:
+- Final portfolio value
+- Overall return %
+- Best & worst decisions
+- Behavior analysis:
+  - “You were a cautious investor”
+  - “You reacted emotionally during downturns”
+- 2–3 personalized tips
+
+7. UI/UX IMPROVEMENTS
+- Add a “Decision Panel” after each event
+- Add visual feedback:
+  - Green/red highlights for gains/losses
+- Keep flow:
+  EVENT → DECISION → RESULT → LEARNING → NEXT ROUND
+
+8. KEEP IT SIMPLE
+- No complex financial jargon
+- Focus on intuition, not formulas
+- Target absolute beginners
+
+----------------------------------------
+
+OUTPUT REQUIREMENTS:
+
+- Update the existing code structure (do not rewrite unnecessarily)
+- Clearly show:
+  - New components added (Decision Panel, Learning Panel, etc.)
+  - Modified game loop logic
+- Include sample event + decision flow
+- Keep code clean and modular
+
+----------------------------------------
+
+SUCCESS CRITERIA:
+
+The simulator should feel like:
+- A game (interactive)
+- A story (engaging)
+- A teacher (educational)
+
+NOT like:
+- A passive chart generator
+
+----------------------------------------
+
+Now implement this upgrade.
